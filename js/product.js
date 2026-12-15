@@ -13,6 +13,7 @@
         { title: "Replacement and refunds", text: ["A product that is not damaged can be replaced with a different one. Refunds are only for damaged items."] }
     ];
     const wanted = new URLSearchParams(location.search).get("id");
+    const wantedColour = new URLSearchParams(location.search).get("colour"); // set when opened from a featured colour
     let fitDesc = () => {}; // re-checks whether the description needs its Show more button
     let watcher = null; // shows the bottom "Add to cart" bar on phones once the main button scrolls out of view
     const BAG = '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
@@ -42,7 +43,7 @@
         removeBar();
         document.title = p.name + " — " + C.NAME;
         seo(p);
-        const sel = { size: p.sizes.length === 1 ? p.sizes[0] : "", colour: p.colours[0] || "", qty: 1 }; // first colour is already chosen
+        const sel = { size: p.sizes.length === 1 ? p.sizes[0] : "", colour: (wantedColour && p.colours.find((c) => c.trim().toLowerCase() === wantedColour.trim().toLowerCase())) || p.colours[0] || "", qty: 1 }; // the colour from the link, else the first colour, is already chosen
 
         // left: big photo (tap to zoom) + thumbnails (they change when a colour is picked)
         let photos = [],

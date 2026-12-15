@@ -152,12 +152,22 @@
         box.hidden = true;
         top.append(box);
         const fill = () => {
-            let list = (f.ids || []).map((id) => K.find(id)).filter(Boolean);
+            const norm = (s) => String(s == null ? "" : s).trim().toLowerCase();
+            // each entry in ids can be "P001", or { id: "P001", colour: "White" }, or ["P001", "White"]
+            let list = (f.ids || []).map((x) => {
+                const obj = x && typeof x === "object" && !Array.isArray(x);
+                const id = Array.isArray(x) ? x[0] : obj ? x.id : x;
+                const want = Array.isArray(x) ? x[1] : obj ? (x.colour || x.color) : "";
+                const p = K.find(String(id == null ? "" : id).trim());
+                if (!p) return null;
+                const colour = want ? (p.colours || []).find((c) => norm(c) === norm(want)) : ""; // must be a colour this product really has
+                return { p, colour: colour || "" };
+            }).filter(Boolean);
             if (!list.length) {
                 const newest = K.products.slice().reverse();
-                list = newest.filter((p) => p.salePrice > 0).concat(newest.filter((p) => !(p.salePrice > 0))).filter((p) => p.stock > 0);
+                list = newest.filter((p) => p.salePrice > 0).concat(newest.filter((p) => !(p.salePrice > 0))).filter((p) => p.stock > 0).map((p) => ({ p, colour: "" }));
             }
-            track.replaceChildren(...list.slice(0, f.howMany || 8).map((p, i) => K.card(p, i)));
+            track.replaceChildren(...list.slice(0, f.howMany || 8).map((x, i) => K.card(x.p, i, false, x.colour)));
             box.hidden = !list.length;
         };
         K.loadProducts().then(() => {

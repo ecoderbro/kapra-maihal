@@ -176,8 +176,9 @@
     };
 
     // ---------- product card (links to product.html) ----------
-    K.card = (p, i, eager) => el("a", { class: "card", href: "product.html?id=" + encodeURIComponent(p.id), style: "--i:" + (i || 0) },
-        el("div", { class: "ph" }, K.img(p.images[0], p.name, eager, true), p.stock <= 0 ? el("span", { class: "tag" }, "Sold out") : null, K.off(p) ? el("span", { class: "tag off" }, "-" + K.off(p) + "%") : null),
+    // colour (optional): the card shows that colour's photo and the product page opens with that colour already chosen
+    K.card = (p, i, eager, colour) => el("a", { class: "card", href: "product.html?id=" + encodeURIComponent(p.id) + (colour ? "&colour=" + encodeURIComponent(colour) : ""), style: "--i:" + (i || 0) },
+        el("div", { class: "ph" }, K.img((colour ? K.photosFor(p, colour) : p.images || [])[0], p.name, eager, true), p.stock <= 0 ? el("span", { class: "tag" }, "Sold out") : null, K.off(p) ? el("span", { class: "tag off" }, "-" + K.off(p) + "%") : null),
         el("div", { class: "info" }, el("h3", {}, p.name),
             el("div", { class: "price" }, K.m(price(p)), p.salePrice > 0 ? K.m(p.price, "s") : null)));
 
