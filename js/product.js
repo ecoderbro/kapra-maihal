@@ -7,7 +7,13 @@
         img = K.img,
         money = K.money,
         price = K.price;
+    // short panels under the Add to cart button (edit the text here)
+    const INFO = [
+        { title: "Payment and delivery", text: ["Choose your payment method at checkout. For bank deposit, send us the payment screenshot on WhatsApp. Any delivery fee is shown in your cart."] },
+        { title: "Replacement and refunds", text: ["A product that is not damaged can be replaced with a different one. Refunds are only for damaged items."] }
+    ];
     const wanted = new URLSearchParams(location.search).get("id");
+    let fitDesc = () => {}; // re-checks whether the description needs its Show more button
     let watcher = null; // shows the bottom "Add to cart" bar on phones once the main button scrolls out of view
     const BAG = '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
 
@@ -18,10 +24,25 @@
             watcher = null; }
     }
 
+    // tells Google what this product is
+    function seo(p) {
+        const site = "https://www.atzareen.store", url = site + "/product.html?id=" + encodeURIComponent(p.id);
+        const text = (p.description || p.name + " from " + C.NAME + ".").slice(0, 160);
+        const tag = (sel, make) => document.head.querySelector(sel) || document.head.appendChild(make());
+        tag('meta[name="description"]', () => el("meta", { name: "description" })).setAttribute("content", text);
+        tag('link[rel="canonical"]', () => el("link", { rel: "canonical" })).setAttribute("href", url);
+        tag('#ld', () => el("script", { id: "ld", type: "application/ld+json" })).textContent = JSON.stringify({
+            "@context": "https://schema.org", "@type": "Product", name: p.name, description: text,
+            image: (p.images || []).map((i) => new URL(i, site + "/").href),
+            offers: { "@type": "Offer", url, priceCurrency: C.CURRENCY, price: price(p), availability: "https://schema.org/" + (p.stock > 0 ? "InStock" : "OutOfStock") }
+        });
+    }
+
     function render(p) {
         removeBar();
         document.title = p.name + " — " + C.NAME;
-        const sel = { size: p.sizes.length === 1 ? p.sizes[0] : "", colour: p.colours.length === 1 ? p.colours[0] : "", qty: 1 };
+        seo(p);
+        const sel = { size: p.sizes.length === 1 ? p.sizes[0] : "", colour: p.colours[0] || "", qty: 1 }; // first colour is already chosen
 
         // left: big photo (tap to zoom) + thumbnails (they change when a colour is picked)
         let photos = [],
@@ -38,6 +59,21 @@
         });
         const thumbs = el("div", { class: "thumbs" });
 
+        const step = (d) => { if (photos.length > 1) pick((cur + d + photos.length) % photos.length); };
+        const arrows = [-1, 1].map((d) => el("button", { type: "button", class: "garrow " + (d < 0 ? "l" : "r"), "aria-label": d < 0 ? "Previous photo" : "Next photo", onclick: () => step(d) }, d < 0 ? "‹" : "›"));
+        const stage = el("div", { class: "stage" }, main, arrows);
+        let x0 = null;
+        main.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        main.addEventListener("touchend", (e) => {
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) { e.preventDefault(); step(dx < 0 ? 1 : -1); }
+        });
+        main.addEventListener("pointermove", (e) => {
+            const r = main.getBoundingClientRect();
+            main.style.setProperty("--zx", ((e.clientX - r.left) / r.width) * 100 + "%");
+            main.style.setProperty("--zy", ((e.clientY - r.top) / r.height) * 100 + "%");
+        });
+
         function pick(i) {
             cur = i;
             main.replaceChildren(img(photos[i], p.name, true));
@@ -51,7 +87,10 @@
             thumbs.replaceChildren(...(list.length > 1 ? list.map((src, i) =>
                 el("button", { type: "button", class: i ? "" : "on", "aria-label": "Photo " + (i + 1), onclick: () => pick(i) }, img(src, "", false, true))) : []));
         }
+        const showArrows = () => arrows.forEach((b) => { b.hidden = photos.length < 2; });
         setPhotos(K.photosFor(p, sel.colour)); // single-colour products show that colour's photos straight away
+
+        showArrows();
 
         // right: options
         function group(label, values, key, extra) {
@@ -63,7 +102,7 @@
                     class: "opt" + (sel[key] === v ? " on" : ""),
                     onclick: (ev) => {
                         sel[key] = v;
-                        if (key === "colour") setPhotos(K.photosFor(p, v)); // show this colour's photos
+                        if (key === "colour") { setPhotos(K.photosFor(p, v)); showArrows(); } // show this colour's photos
                         err.textContent = "";
                         row.querySelectorAll(".opt").forEach((b) => b.classList.remove("on"));
                         ev.currentTarget.classList.add("on");
@@ -101,7 +140,7 @@
                 label(b, "Add to cart"); }), 1800);
         }
 
-        function doAdd() {
+        function doAdd(ev, buy) {
             let bad = null;
             [
                 [gSize, "size", "Please choose a size."],
@@ -113,44 +152,72 @@
                 }
             });
             if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+            if (buy) { // add it (without doubling what is already there) and open checkout
+                const had = K.cart.find((l) => l.id === p.id && l.size === sel.size && l.colour === sel.colour);
+                if (had) { had.qty = Math.max(had.qty, sel.qty); K.saveCart(); }
+                else K.addToCart(p, sel, maxQ);
+                location.href = "checkout.html";
+                return;
+            }
             K.addToCart(p, sel, maxQ);
             flash();
         }
+        const mkBuy = () => soldOut ? null : el("button", { type: "button", class: "btn solid buy", onclick: (ev) => doAdd(ev, true) }, "Buy now");
         const addMain = mkAdd();
+        async function share() {
+            try {
+                if (navigator.share) await navigator.share({ title: p.name, url: location.href });
+                else { await navigator.clipboard.writeText(location.href); K.toast("Link copied"); }
+            } catch (e) {}
+        }
 
-        // description: on phones a long one is shrunk to a few lines with a Read more / Show less button
-        const descText = p.description || "";
-        const longDesc = descText.length > 120;
-        const descEl = el("p", { class: "desc" + (longDesc ? " clamp" : "") }, descText);
-        const descMore = longDesc ? el("button", {
-            type: "button",
-            class: "more",
-            "aria-expanded": "false",
-            onclick: (ev) => {
-                const open = descEl.classList.toggle("open");
-                ev.currentTarget.textContent = open ? "Show less" : "Read more";
-                ev.currentTarget.setAttribute("aria-expanded", String(open));
-            }
-        }, "Read more") : null;
+        // description: sits under the photo; a long one is shrunk to 4 lines with a Show more / Show less button
+        const descText = (p.description || "").trim();
+        let gdesc = null;
+        fitDesc = () => {};
+        if (descText) {
+            const descEl = el("p", { class: "clamp" }, descText);
+            const descMore = el("button", {
+                type: "button",
+                class: "more",
+                hidden: "hidden",
+                "aria-expanded": "false",
+                onclick: (ev) => {
+                    const open = !descEl.classList.toggle("clamp"); // clamp removed = fully open
+                    ev.currentTarget.textContent = open ? "Show less" : "Show more";
+                    ev.currentTarget.setAttribute("aria-expanded", String(open));
+                }
+            }, "Show more");
+            gdesc = el("div", { class: "gdesc" }, el("h4", {}, "Description"), descEl, descMore);
+            // show the button only when the text really is longer than 4 lines on this screen
+            fitDesc = () => { if (descEl.classList.contains("clamp")) descMore.hidden = descEl.scrollHeight <= descEl.clientHeight + 1; };
+        }
 
         $("product").replaceChildren(
-            el("div", { class: "gal" }, main, thumbs),
+            el("div", { class: "gal" }, stage, thumbs, gdesc),
             el("div", { class: "det" },
                 p.category ? el("span", { class: "cat" }, p.category) : null,
                 el("h1", {}, p.name),
-                el("div", { class: "price big" }, money(price(p)), p.salePrice > 0 ? el("s", {}, money(p.price)) : null),
-                descEl, descMore,
+                el("div", { class: "price big" }, K.m(price(p)), p.salePrice > 0 ? K.m(p.price, "s") : null, K.off(p) ? el("span", { class: "offtag" }, "-" + K.off(p) + "% OFF") : null),
                 gSize, gColour,
                 el("h4", {}, "Quantity"),
                 el("div", { class: "qty" }, el("button", { type: "button", onclick: () => setQty(-1) }, "−"), qtyNum, el("button", { type: "button", onclick: () => setQty(1) }, "+")),
-                el("div", { class: "addrow" }, addMain),
-                el("p", { class: "polnote" }, "Cash on delivery. Replacement available; refund only if the product arrives damaged. ", el("a", { href: "policies.html#returns" }, "Read our policies"))));
+                el("div", { class: "addrow" }, addMain, mkBuy()),
+                p.stock > 0 && p.stock <= 3 ? el("p", { class: "low" }, "Only " + p.stock + " left in stock") : null,
+                el("div", { class: "actions" },
+                    C.WHATSAPP ? el("a", { class: "chip", target: "_blank", rel: "noopener", href: K.wa("Hello " + C.NAME + ", I have a question about " + p.name + ": " + location.href) }, "Ask on WhatsApp") : null,
+                    el("button", { type: "button", class: "chip", onclick: share }, "Share")),
+                INFO.map((x) => el("details", {}, el("summary", {}, x.title), x.text.map((t) => el("p", {}, t)))),
+                el("p", { class: "polnote" }, "Replacement available; refund only if the product arrives damaged. ", el("a", { href: "policies.html#returns" }, "Read our policies"))));
         $("pStatus").textContent = "";
+        fitDesc();
+        requestAnimationFrame(fitDesc);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDesc());
 
         // phone-only bar at the bottom: price + Add to cart, shown once the main button is out of view
         const bar = el("div", { class: "sticky" },
-            el("div", { class: "sp" }, el("div", { class: "price" }, money(price(p)), p.salePrice > 0 ? el("s", {}, money(p.price)) : null)),
-            mkAdd());
+            el("div", { class: "sp" }, el("div", { class: "price" }, K.m(price(p)), p.salePrice > 0 ? K.m(p.price, "s") : null)),
+            mkAdd(), mkBuy());
         document.body.appendChild(bar);
         document.body.classList.add("has-sticky");
         if ("IntersectionObserver" in window) {
@@ -175,6 +242,7 @@
             return;
         }
         render(p);
+        recent(p, list);
         // more suits from the SAME category
         const rel = p.category ? list.filter((x) => x.id !== p.id && x.category === p.category) : [];
         if (rel.length) {
@@ -183,6 +251,15 @@
             $("related").hidden = false;
         } else { $("related").hidden = true; }
     }
+    function recent(p, list) {
+        let ids = [];
+        try { ids = JSON.parse(localStorage.getItem("km_recent") || "[]"); } catch (e) {}
+        const seen = ids.filter((id) => id !== p.id).map((id) => list.find((x) => x.id === id)).filter(Boolean).slice(0, 4);
+        try { localStorage.setItem("km_recent", JSON.stringify([p.id, ...ids.filter((id) => id !== p.id)].slice(0, 8))); } catch (e) {}
+        $("recent").hidden = !seen.length;
+        $("recGrid").replaceChildren(...seen.map((x, i) => K.card(x, i)));
+    }
+    window.addEventListener("resize", () => fitDesc()); // phone turned sideways, window resized
     K.onFresh = () => show(K.products); // newer data arrived: redraw
     K.loadProducts().then(show).catch((err) => { $("pStatus").textContent = err.message; });
 })();

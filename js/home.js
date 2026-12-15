@@ -68,11 +68,11 @@
     startHero();
     if (mq.addEventListener) mq.addEventListener("change", startHero);
 
-    // ----- product grid: categories first, then products, with search + sort + filters -----
-    let cat = null, // null = showing the category boxes
-        query = "";
+    // ----- product grid: categories first, then products, with sort + filters -----
+    let cat = null; // null = showing the category boxes
     const f = { sort: "featured", min: null, max: null, sale: false, stock: false };
     const price = K.price;
+    const disp = (p) => (K.cur() === "USD" ? price(p) / K.rate() : price(p)); // price in the currency the visitor is viewing
     const shop = $("shop");
 
     // category boxes + "back" button (created here, so index.html is not changed)
@@ -90,8 +90,6 @@
 
     function showCats() {
         cat = null;
-        query = "";
-        $("search").value = "";
         renderGrid();
     }
 
@@ -150,8 +148,8 @@
             lo = hi;
             hi = t; } // typed the wrong way round: still works
         let list = K.products.filter((p) =>
-            (cat === "All" || p.category === cat) && p.name.toLowerCase().includes(query) &&
-            (lo == null || price(p) >= lo) && (hi == null || price(p) <= hi) &&
+            (cat === "All" || p.category === cat) &&
+            (lo == null || disp(p) >= lo) && (hi == null || disp(p) <= hi) &&
             (!f.sale || p.salePrice > 0) && (!f.stock || p.stock > 0));
         if (f.sort === "low") list = list.slice().sort((a, b) => price(a) - price(b));
         else if (f.sort === "high") list = list.slice().sort((a, b) => price(b) - price(a));
@@ -178,24 +176,16 @@
         $("filterBtn").classList.toggle("on", n > 0);
         $("count").textContent = K.products.length ? list.length + (list.length === 1 ? " item" : " items") : "";
         $("status").textContent = !K.products.length ? "No products yet. Please check back soon." :
-            (!list.length ? (n || query ? "Nothing matches your search or filters." : "Nothing here yet.") : "");
+            (!list.length ? (n ? "Nothing matches your filters." : "Nothing here yet.") : "");
     }
 
     function priceHints() { // show the lowest and highest price in the empty boxes
-        const prices = K.products.map(price).filter((x) => x > 0);
+        const prices = K.products.map(disp).filter((x) => x > 0);
         if (!prices.length) return;
-        $("pMin").placeholder = String(Math.min(...prices));
-        $("pMax").placeholder = String(Math.max(...prices));
+        $("pMin").placeholder = String(Math.floor(Math.min(...prices)));
+        $("pMax").placeholder = String(Math.ceil(Math.max(...prices)));
     }
 
-    $("search").addEventListener("input", (e) => {
-        query = e.target.value.trim().toLowerCase();
-        if (query && cat === null) { // searching from the category boxes: search all products
-            cat = "All";
-            renderChips();
-        }
-        renderGrid();
-    });
     $("sort").addEventListener("change", (e) => { f.sort = e.target.value;
         renderGrid(); });
     $("filterBtn").addEventListener("click", () => {
@@ -221,6 +211,15 @@
         renderGrid();
     });
 
+    K.onCurrency = () => { // typed price limits belong to the old currency: clear them
+        const had = f.min != null || f.max != null;
+        f.min = f.max = null;
+        $("pMin").value = "";
+        $("pMax").value = "";
+        priceHints();
+        if (had) renderGrid();
+    };
+
     // grey placeholder cards while the first load is in progress
     $("grid").replaceChildren(...[0, 1, 2, 3].map(() => el("div", { class: "skel" })));
     K.onFresh = () => {
@@ -229,6 +228,11 @@
         renderGrid();
     }; // newer data arrived: redraw
     K.loadProducts().then(() => {
+            const want = new URLSearchParams(location.search).get("cat"); // opened from the header or footer
+            if (want && (want === "All" || K.products.some((p) => p.category === want))) {
+                cat = want;
+                setTimeout(() => shop.scrollIntoView(), 100);
+            }
             renderChips();
             priceHints();
             renderGrid();

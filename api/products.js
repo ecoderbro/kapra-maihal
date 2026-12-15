@@ -2,7 +2,7 @@
 // Vercel keeps a ready copy of your product list close to the visitor, so pages do not wait for Google every time.
 // The copy refreshes itself in the background every 30 seconds (and may show a copy up to ~10 minutes old
 // only if nobody visited for a while). Orders still go straight to Google, and prices are re-checked there.
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeRqNoWhEBamKNcfJpswHeILkvJwsfU7-lMqEKAxLM3UKktpG2yUEi6KsqRQPEWblb/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyo0Ips4REJ3J5Lc53YlUL_c4evIx4PHvP-HOnkiYrJVwYGnqz2t8JnyFP6PIdleyjy/exec";
 
 module.exports = async (req, res) => {
   try {

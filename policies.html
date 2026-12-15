@@ -14,6 +14,14 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap"></noscript>
     <link rel="stylesheet" href="css/style.css">
+    <meta name="description" content="Payment, delivery, replacement and privacy policies for ZARÉEN.">
+    <link rel="canonical" href="https://www.atzareen.store/policies.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ZARÉEN">
+    <meta property="og:title" content="Policies — ZARÉEN">
+    <meta property="og:description" content="Payment, delivery, replacement and privacy policies for ZARÉEN.">
+    <meta property="og:url" content="https://www.atzareen.store/policies.html">
+    <meta property="og:image" content="https://www.atzareen.store/images/logo.png">
 </head>
 
 <body>
@@ -27,27 +35,8 @@
     <main class="wrap policy">
         <h1>Our policies</h1>
         <p class="lead">Please read these before you order. If anything is unclear, message us on WhatsApp and we will gladly help.</p>
-        <nav class="pnav" aria-label="Policy sections">
-            <a href="#payment">Payment</a><a href="#delivery">Delivery</a><a href="#returns">Returns &amp; replacement</a><a href="#contact">Contact</a>
-        </nav>
-
-        <section class="pcard" id="payment">
-            <h2>Payment</h2>
-            <p>We accept <strong>cash on delivery</strong> only. You pay when your order arrives. There are no online payments.</p>
-        </section>
-
-        <section class="pcard" id="delivery">
-            <h2>Delivery</h2>
-            <p>A flat delivery fee is added to every order. You can see it in your cart and at checkout before you place your order.</p>
-            <p>After you order, we will contact you to confirm your order and delivery details.</p>
-        </section>
-
-        <section class="pcard" id="returns">
-            <h2>Returns &amp; replacement</h2>
-            <p><strong>No refund</strong> is given for a product that is not damaged.</p>
-            <p>A product that is not damaged can be <strong>replaced with a different one</strong>. Message us on WhatsApp and we will arrange the replacement with you.</p>
-            <p>If your product arrives <strong>damaged</strong>, please message us on WhatsApp with photos as soon as you receive it, so we can arrange a refund or a replacement.</p>
-        </section>
+        <nav class="pnav" id="policyNav" aria-label="Policy sections"></nav>
+        <div id="policyList"></div>
 
         <section class="pcard" id="contact">
             <h2>Contact</h2>
@@ -71,6 +60,10 @@
 
     <script src="js/config.js"></script>
     <script src="js/common.js"></script>
+    <script src="js/feature.js"></script>
+    <script src="js/bank.js"></script>
+    <script src="js/policies.js"></script>
+    <script src="js/sections.js"></script>
 </body>
 
 </html>

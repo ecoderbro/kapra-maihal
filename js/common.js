@@ -4,8 +4,19 @@
         $ = (id) => document.getElementById(id);
     const K = (window.KM = { C, $ });
 
-    K.money = (n) => C.CURRENCY + " " + Number(n).toLocaleString();
+    // ---------- currency: prices are stored in PKR; the visitor can view them in US dollars (rate = C.USD_RATE in js/config.js) ----------
+    K.rate = () => (Number(C.USD_RATE) > 0 ? Number(C.USD_RATE) : 0);
+    let curNow = "PKR";
+    try { if (localStorage.getItem("km_cur") === "USD") curNow = "USD"; } catch (e) {}
+    K.cur = () => (curNow === "USD" && K.rate() ? "USD" : "PKR");
+    K.money = (n, cur) => {
+        n = Number(n) || 0;
+        if ((cur || K.cur()) === "USD") return "$" + (n / K.rate()).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return C.CURRENCY + " " + n.toLocaleString();
+    };
     K.price = (p) => (p.salePrice > 0 ? p.salePrice : p.price);
+    // percent saved when a product is on sale (0 = not on sale)
+    K.off = (p) => (p.salePrice > 0 && p.price > p.salePrice ? Math.round((1 - p.salePrice / p.price) * 100) : 0);
 
     // tiny helper to build elements safely (text is never treated as HTML)
     K.el = function el(tag, attrs, ...kids) {
@@ -22,29 +33,50 @@
     const el = K.el,
         money = K.money,
         price = K.price;
-    // small copy of a photo: images/kurta.jpg -> images/thumbs/kurta.jpg (web links are left alone)
-    K.thumb = (src) => {
-        if (!C.THUMBS || !src || /^(https?:)?\/\//.test(src)) return src;
-        const i = src.lastIndexOf("/");
-        return src.slice(0, i + 1) + C.THUMBS + "/" + src.slice(i + 1);
+    // a price that updates by itself when the visitor changes currency (n is always the PKR amount)
+    K.m = (n, tag) => el(tag || "span", { class: "mny", "data-pkr": n }, K.money(n));
+    K.setCur = (c) => {
+        curNow = c === "USD" ? "USD" : "PKR";
+        try { localStorage.setItem("km_cur", curNow); } catch (e) {}
+        document.querySelectorAll("[data-pkr]").forEach((n) => { n.textContent = K.money(n.dataset.pkr); });
+        document.querySelectorAll("[data-usdonly]").forEach((n) => { n.hidden = K.cur() !== "USD"; });
+        document.querySelectorAll(".cur[data-cur]").forEach((b) => {
+            const on = b.dataset.cur === K.cur();
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", String(on));
+        });
+        if (K.onCurrency) K.onCurrency();
     };
-    // eager = true for photos the visitor sees first (they load straight away); all other photos wait until scrolled near
-    // small = true for little pictures (shop grid, cart): the small copy loads, and the full photo is the backup
-    K.img = (src, alt, eager, small) => {
-        const first = small ? K.thumb(src) : src;
-        return el("img", {
-            src: first || "",
+    // eager = true for photos the visitor sees first; all others wait until scrolled near
+    // A photo that fails once (slow network, busy image host) is tried again by itself up to 3 times,
+    // and again when the visitor hovers over it, comes back online or returns to the tab.
+    K.img = (src, alt, eager) => {
+        const base = src || "";
+        let tries = 0;
+        const im = el("img", {
+            src: base,
             alt: alt || "",
             loading: eager ? "eager" : "lazy",
             fetchpriority: eager ? "high" : null,
-            decoding: "async",
-            onerror: (ev) => {
-                const im = ev.target;
-                if (first !== src && !im.dataset.fb) { im.dataset.fb = "1";
-                    im.src = src || ""; } else im.style.visibility = "hidden";
-            }
+            decoding: "async"
         });
+        const again = () => { im.src = base + (base.includes("?") ? "&" : "?") + "r=" + tries + "x" + (Date.now() % 100000); };
+        im.addEventListener("load", () => im.classList.remove("broken"));
+        im.addEventListener("error", () => {
+            if (!base || base.startsWith("data:")) { im.classList.add("broken"); return; }
+            if (tries < 3) { tries++; setTimeout(again, 700 * tries); } else im.classList.add("broken");
+        });
+        im._retry = () => { if (im.classList.contains("broken")) { tries = 0; im.classList.remove("broken"); again(); } };
+        return im;
     };
+    const retryBroken = () => document.querySelectorAll("img.broken").forEach((i) => i._retry && i._retry());
+    window.addEventListener("online", retryBroken);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) retryBroken(); });
+    document.addEventListener("pointerover", (e) => {
+        const card = e.target.closest && e.target.closest(".card, .catbox");
+        const bad = card && card.querySelector("img.broken");
+        if (bad && bad._retry) bad._retry();
+    });
 
     // ---------- contact links (all built from js/config.js, so you change a number in ONE place) ----------
     const digits = (s) => String(s || "").replace(/\D/g, "");
@@ -145,9 +177,9 @@
 
     // ---------- product card (links to product.html) ----------
     K.card = (p, i, eager) => el("a", { class: "card", href: "product.html?id=" + encodeURIComponent(p.id), style: "--i:" + (i || 0) },
-        el("div", { class: "ph" }, K.img(p.images[0], p.name, eager, true), p.stock <= 0 ? el("span", { class: "tag" }, "Sold out") : null),
+        el("div", { class: "ph" }, K.img(p.images[0], p.name, eager, true), p.stock <= 0 ? el("span", { class: "tag" }, "Sold out") : null, K.off(p) ? el("span", { class: "tag off" }, "-" + K.off(p) + "%") : null),
         el("div", { class: "info" }, el("h3", {}, p.name),
-            el("div", { class: "price" }, money(price(p)), p.salePrice > 0 ? el("s", {}, money(p.price)) : null)));
+            el("div", { class: "price" }, K.m(price(p)), p.salePrice > 0 ? K.m(p.price, "s") : null)));
 
     K.addToCart = (p, sel, maxQ) => {
         const ex = cart.find((l) => l.id === p.id && l.size === sel.size && l.colour === sel.colour);
@@ -339,14 +371,15 @@
                             changed();
                         }
                     }, "Remove")),
-                el("div", { class: "price" }, money(price(p) * l.qty)));
+                el("div", { class: "price" }, K.m(price(p) * l.qty)));
         });
         $("drawerBody").replaceChildren(...lines,
             el("div", { class: "sum" },
-                el("div", {}, el("span", {}, "Subtotal"), el("span", {}, money(t.sub))),
-                t.fee ? el("div", {}, el("span", {}, "Delivery"), el("span", {}, money(t.fee))) : null,
-                el("div", { class: "tot" }, el("span", {}, "Total"), el("span", {}, money(t.total)))),
-            el("p", { class: "note" }, "Payment: cash on delivery. Prices are re-checked when you place the order. ", el("a", { href: "policies.html" }, "Delivery & return policies")),
+                el("div", {}, el("span", {}, "Subtotal"), K.m(t.sub)),
+                t.fee ? el("div", {}, el("span", {}, "Delivery"), K.m(t.fee)) : null,
+                el("div", { class: "tot" }, el("span", {}, "Total"), K.m(t.total))),
+            el("p", { class: "note usdnote", "data-usdonly": "1", hidden: K.cur() === "USD" ? null : "hidden" }, "Shown in US dollars for your reference. You pay in rupees on delivery: " + K.money(t.total, "PKR") + "."),
+            el("p", { class: "note" }, "Prices are re-checked when you place the order. ", el("a", { href: "policies.html" }, "Delivery & return policies")),
             el("a", {
                 class: "btn solid",
                 href: "checkout.html",
@@ -355,19 +388,6 @@
                         closeAll(); }
                 }
             }, "CHECKOUT"));
-    }
-
-    // ---------- footer ----------
-    const foot = $("footInfo");
-    if (foot) {
-        const info = [el("strong", { class: "fb" }, C.NAME)];
-        if (C.PHONE) info.push(el("a", { href: K.tel() }, C.PHONE));
-        if (C.EMAIL) info.push(el("a", { href: "mailto:" + C.EMAIL }, C.EMAIL));
-        if (C.WHATSAPP) info.push(el("a", { href: K.wa(K.hello), target: "_blank", rel: "noopener" }, "WhatsApp"));
-        if (C.ADDRESS) info.push(el("span", {}, C.ADDRESS));
-        info.push(el("a", { href: "policies.html" }, "Policies"));
-        info.push(el("span", { class: "fc" }, "© " + new Date().getFullYear() + " " + C.NAME));
-        foot.replaceChildren(...info);
     }
 
     // ---------- floating WhatsApp button (every page) ----------

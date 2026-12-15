@@ -2264,3 +2264,145 @@ footer {
         font-size: .75rem
     }
 }
+
+
+/* ===== new sections ===== */
+.announce { display:block; background:var(--maroon); color:var(--paper); text-align:center; text-decoration:none; padding:.45rem 1rem; font-size:.9rem }
+.xsec { padding:2.5rem 0 }
+.xsec h2 { font-size:2rem; margin-bottom:1.2rem }
+.xsec .wide { width:100%; max-height:460px; object-fit:cover; border-radius:var(--r); margin:1rem 0 }
+.track { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 3rem)/4); gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; padding:.4rem 0; scrollbar-width:none }
+.track > * { scroll-snap-align:start; min-width:0 }
+.arrows { display:flex; gap:.5rem; justify-content:flex-end; margin-top:.8rem }
+.arrows button, .garrow { width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:1.4rem }
+.xlist { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; list-style-position:inside }
+.why { background:var(--paper) }
+.why .xlist > div { border-top:2px solid var(--maroon); padding-top:.8rem }
+.steps li::marker { font:700 1.6rem var(--serif); color:var(--maroon) }
+.story, .sale { text-align:center }
+.story p { max-width:60ch; margin:auto }
+.lgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem }
+.lgrid button { border:0; padding:0; background:none; width:100% }
+.lgrid img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:var(--r) }
+details { border-bottom:1px solid var(--line); padding:.8rem 0 }
+summary { cursor:pointer; font-weight:500 }
+details p { margin-top:.5rem; color:var(--mute) }
+.stage { position:relative }
+.garrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2 }
+.garrow.l { left:.6rem }
+.garrow.r { right:.6rem }
+.garrow[hidden] { display:none }
+.stage .main { overflow:hidden }
+@media (hover:hover) { .stage .main img { transition:transform .25s; transform-origin:var(--zx,50%) var(--zy,50%) } .stage .main:hover img { transform:scale(1.3) } }
+.actions { display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0 }
+.actions a { text-decoration:none }
+.low { color:var(--red); font-weight:500; margin-top:.5rem }
+@media (max-width:760px) { .track { grid-auto-columns:68% } .xlist { grid-template-columns:1fr 1fr } .xsec { padding:1.8rem 0 } .xsec h2 { font-size:1.6rem } }
+
+/* ===== category dropdown ===== */
+.megabtn { background:none; border:0; padding:.5rem .9rem; border-radius:99px; font-weight:500; color:var(--ink) }
+.megabtn:hover, .megabtn.on, .megabtn[aria-expanded="true"] { background:var(--line) }
+.mega { position:absolute; left:0; right:0; top:100%; background:var(--paper); border-bottom:1px solid var(--line); padding:1.5rem 4%; max-height:70vh; overflow:auto; text-align:center }
+.mega[hidden] { display:none }
+.mcols { display:flex; flex-wrap:wrap; justify-content:center; gap:1.5rem 2.5rem; text-align:left }
+.mcol { width:min(270px,100%) }
+.mhead { display:flex; justify-content:space-between; gap:.8rem; border-bottom:1px solid var(--line); padding-bottom:.6rem; text-transform:uppercase; letter-spacing:.06em }
+.mega small { color:var(--mute); font-size:.75rem }
+.mcol a { display:flex; justify-content:space-between; gap:1rem; padding:.65rem 0; text-decoration:none; font-weight:600; text-transform:uppercase; font-size:.9rem }
+.mcol a:hover span { color:var(--maroon); text-decoration:underline }
+.mall { display:inline-block; margin-top:1rem; font-weight:600 }
+.strip { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.6rem; padding:.9rem 4%; background:var(--paper); border-bottom:1px solid var(--line); font-size:.92rem }
+
+/* ===== footer ===== */
+footer { background:#000; color:#c9c6c1; padding:3rem 0 0; text-align:left }
+footer #footInfo.fgrid { display:grid; grid-template-columns:1.3fr 1.2fr 1fr 1fr; gap:2rem; align-items:start; justify-content:initial; text-align:left }
+.fgrid h3 { font:600 1rem var(--sans); color:#fff; text-transform:uppercase; margin-bottom:1rem }
+.fgrid a { color:inherit; text-decoration:none; overflow-wrap:anywhere }
+.fgrid a:hover { color:#fff; text-decoration:underline }
+.flogo { max-width:110px; margin-bottom:.8rem }
+.fbrand { display:block; color:#fff; font:700 1.6rem var(--serif); margin-bottom:.6rem }
+.fgrid p { display:flex; gap:.6rem; margin-bottom:.5rem }
+.fi { display:inline-flex; flex:none }
+.fi svg { width:18px; height:18px; fill:currentColor; margin-top:3px }
+.social { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.2rem }
+.social a { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--maroon) }
+.social .fi svg { margin:0 }
+.flink { display:block; padding:.35rem 0 }
+.fcats details { border-color:#222; padding:.55rem 0 }
+.fcats details a { display:block; padding:.3rem 0 0 .8rem }
+footer .fcopy { grid-column:1/-1; justify-content:center; border-top:1px solid #222; padding:1.2rem 0; margin:1rem 0 0; font-size:.9rem }
+@media (max-width:900px) { footer #footInfo.fgrid { grid-template-columns:1fr 1fr } }
+@media (max-width:560px) { footer #footInfo.fgrid { grid-template-columns:1fr } }
+
+/* ===== payment choice ===== */
+.pay { border:0; margin:1rem 0 }
+.pay legend { font-weight:600; margin-bottom:.5rem }
+.payopt { display:flex; gap:.6rem; align-items:center; border:1px solid var(--line); border-radius:var(--r); padding:.8rem 1rem; margin-bottom:.5rem; cursor:pointer }
+.payopt input { width:auto; accent-color:var(--maroon) }
+.banks { display:grid; gap:.6rem; margin:.6rem 0; text-align:left }
+.bankc { display:flex; flex-direction:column; align-items:flex-start; border:1px solid var(--line); border-radius:var(--r); padding:.8rem 1rem; background:var(--paper); overflow-wrap:anywhere }
+
+/* ===== buy now ===== */
+.addrow { display:flex; flex-wrap:wrap; gap:.6rem }
+.addrow > .btn { flex:1 1 160px }
+.btn.solid.buy { background:var(--maroon); border-color:var(--maroon); color:var(--paper) }
+.sticky .btn { padding-inline:1rem; white-space:nowrap }
+.megabtn, .cart-btn { white-space:nowrap }
+@media (max-width:480px) {
+    .sticky .sp { display:none }
+    .sticky .btn { flex:1 1 0; justify-content:center; padding-inline:.5rem; letter-spacing:.04em }
+    .sticky .btn.add:not(.done) { background:var(--paper); border-color:var(--maroon); color:var(--maroon) }
+}
+
+/* ===== discount badge, remember-me, back to top ===== */
+.tag.off { left:auto; right:.7rem; background:var(--maroon) }
+.offtag { background:var(--maroon); color:var(--paper); font-size:.8rem; font-weight:500; padding:.1rem .6rem; border-radius:99px; white-space:nowrap }
+.remember { display:flex; gap:.6rem; align-items:center; margin:.4rem 0 .2rem; cursor:pointer; color:var(--mute); font-size:.95rem }
+.remember input { width:auto; accent-color:var(--maroon) }
+.totop { position:fixed; left:1.1rem; bottom:calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index:25; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--paper); color:var(--maroon); font-size:1.3rem; line-height:1; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.18); opacity:0; pointer-events:none; transform:translateY(10px); transition:opacity .25s, transform .25s }
+.totop.show { opacity:1; pointer-events:auto; transform:none }
+.page-checkout .totop { display:none }
+@media (max-width:760px) { body.sticky-on .totop { bottom:calc(5.2rem + env(safe-area-inset-bottom, 0px)) } }
+
+/* ===== product page photo: medium size, fits 3:4 photos, gentle hover zoom ===== */
+.pwrap { grid-template-columns: minmax(0, clamp(280px, 40%, 420px)) minmax(0, 1fr); gap: 2.5rem }
+.gal .main { aspect-ratio: 3/4; background: var(--paper); border-radius: var(--r) }
+.gal .main img { object-fit: contain; animation: imgIn .35s ease both } /* fade only: the old slide-up animation was locking the zoom */
+@keyframes imgIn { from { opacity: 0 } to { opacity: 1 } }
+.thumbs button { width: 60px; height: 80px }
+.thumbs img { object-fit: cover }
+@media (hover:hover) and (pointer:fine) {
+    .stage .main img { transition: transform .25s ease; transform-origin: var(--zx, 50%) var(--zy, 50%); will-change: transform }
+    .stage .main:hover img { transform: scale(1.3) }
+}
+@media (max-width:760px) {
+    .pwrap { grid-template-columns: 1fr; gap: 1rem }
+    .gal { width: min(100%, 320px); margin-inline: auto }
+    .gal .main { aspect-ratio: 3/4; border-radius: 12px }
+    .thumbs button { width: 48px; height: 64px; border-radius: 8px }
+}
+
+/* ===== description under the photo, with Show more / Show less ===== */
+.gdesc { margin-top: 1.1rem }
+.gdesc h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem }
+.gdesc p { color: var(--mute); white-space: pre-line; overflow-wrap: anywhere }
+.gdesc p.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
+.gdesc .more { display: inline-block; background: none; border: 0; padding: .35rem 0; font: inherit; font-size: .9rem; font-weight: 600; color: var(--maroon); text-decoration: underline; cursor: pointer; min-height: 36px }
+.gdesc .more[hidden] { display: none }
+@media (max-width:760px) { .gdesc p { font-size: .92rem } }
+
+/* ===== photos that fail to load, hover lift, currency bar, small pictures ===== */
+img.broken { opacity: 0 }
+.card .ph { background: var(--line) }
+.card { animation-fill-mode: backwards } /* "both" was freezing the card and blocking the hover lift */
+.curbar { background: var(--ink); color: var(--paper); font-size: .78rem }
+.curbar .wrap { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; padding: .3rem 0 }
+.curswitch { display: flex; border: 1px solid rgba(255,255,255,.45); border-radius: 99px; overflow: hidden }
+.cur { background: transparent; border: 0; color: inherit; font: inherit; font-weight: 600; padding: .2rem .85rem; min-height: 28px; cursor: pointer }
+.cur.on { background: var(--paper); color: var(--ink) }
+.usdnote[hidden] { display: none }
+.xico { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(122,31,43,.09); color: var(--maroon); margin-bottom: .6rem }
+.xico svg { width: 24px; height: 24px }
+.steps .xlist { list-style: none; counter-reset: st }
+.steps .xlist li { counter-increment: st }
+.steps .xlist li h3::before { content: counter(st) ". "; color: var(--maroon) }

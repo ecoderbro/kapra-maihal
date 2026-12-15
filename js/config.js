@@ -3,14 +3,15 @@
 window.SHOP = {
     NAME: "ZARÉEN",
     TAGLINE: "The Art of Timeless Beauty",
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyeRqNoWhEBamKNcfJpswHeILkvJwsfU7-lMqEKAxLM3UKktpG2yUEi6KsqRQPEWblb/exec", // paste your Apps Script Web app URL (ends in /exec) between the quotes
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyo0Ips4REJ3J5Lc53YlUL_c4evIx4PHvP-HOnkiYrJVwYGnqz2t8JnyFP6PIdleyjy/exec", // paste your Apps Script Web app URL (ends in /exec) between the quotes
     // FAST route for the product list (Vercel keeps a copy ready, see api/products.js). If it is not available
     // (for example when testing on your own computer) the shop automatically asks Google directly instead.
     PRODUCTS_API: "/api/products",
-    // Small copies of product photos for the shop grid. optimize_images.py creates them in images/thumbs/.
-    // If a small copy is missing, the full photo is used. Set to "" to turn this off.
-    THUMBS: "thumbs",
     CURRENCY: "PKR",
+    // Currency button at the top of every page (PKR / US dollar).
+    // USD_RATE = how many rupees are 1 US dollar TODAY. Change this number whenever the rate changes.
+    // Set it to 0 to hide the button. Orders are always charged in PKR; dollars are shown for reference.
+    USD_RATE: 280,
     MAX_QTY: 10, // most pieces of one item per order
 
     // Contact details
