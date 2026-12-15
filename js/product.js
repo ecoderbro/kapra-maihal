@@ -14,6 +14,7 @@
     ];
     const wanted = new URLSearchParams(location.search).get("id");
     const wantedColour = new URLSearchParams(location.search).get("colour"); // set when opened from a featured colour
+    const phoneMq = window.matchMedia("(max-width: 760px)");
     let fitDesc = () => {}; // re-checks whether the description needs its Show more button
     let watcher = null; // shows the bottom "Add to cart" bar on phones once the main button scrolls out of view
     const BAG = '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
@@ -194,14 +195,17 @@
             fitDesc = () => { if (descEl.classList.contains("clamp")) descMore.hidden = descEl.scrollHeight <= descEl.clientHeight + 1; };
         }
 
+        // description: under the photo on laptops, under the colour options on phones
+        const galEl = el("div", { class: "gal" }, stage, thumbs);
+        const qtyHead = el("h4", {}, "Quantity");
         $("product").replaceChildren(
-            el("div", { class: "gal" }, stage, thumbs, gdesc),
+            galEl,
             el("div", { class: "det" },
                 p.category ? el("span", { class: "cat" }, p.category) : null,
                 el("h1", {}, p.name),
                 el("div", { class: "price big" }, K.m(price(p)), p.salePrice > 0 ? K.m(p.price, "s") : null, K.off(p) ? el("span", { class: "offtag" }, "-" + K.off(p) + "% OFF") : null),
                 gSize, gColour,
-                el("h4", {}, "Quantity"),
+                qtyHead,
                 el("div", { class: "qty" }, el("button", { type: "button", onclick: () => setQty(-1) }, "−"), qtyNum, el("button", { type: "button", onclick: () => setQty(1) }, "+")),
                 el("div", { class: "addrow" }, addMain, mkBuy()),
                 p.stock > 0 && p.stock <= 3 ? el("p", { class: "low" }, "Only " + p.stock + " left in stock") : null,
@@ -211,6 +215,13 @@
                 INFO.map((x) => el("details", {}, el("summary", {}, x.title), x.text.map((t) => el("p", {}, t)))),
                 el("p", { class: "polnote" }, "Replacement available; refund only if the product arrives damaged. ", el("a", { href: "policies.html#returns" }, "Read our policies"))));
         $("pStatus").textContent = "";
+        const place = () => {
+            if (!gdesc) return;
+            if (phoneMq.matches) qtyHead.before(gdesc); else galEl.append(gdesc);
+            fitDesc();
+        };
+        place();
+        phoneMq.onchange = place; // phone turned sideways / window resized: move it to the right place
         fitDesc();
         requestAnimationFrame(fitDesc);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDesc());

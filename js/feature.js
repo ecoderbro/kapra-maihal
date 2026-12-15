@@ -28,15 +28,7 @@ window.FEATURES = {
         title: "Featured suits",
         // Write product ids from your Google Sheet, e.g. ["P001", "P004"].
         // Leave empty to show sale items first, then the newest.
-        ids: [
-            ["1002", "Grey"],
-            ["1002", "Taupe"],
-            ["1006", "Maroon"],
-            ["1006", "Peach"],
-            ["1003", "Burgundy"],
-            ["1003", "Grey"],
-            ["1007", "Black"]
-        ],
+        ids: [],
         howMany: 8,
         autoSlideSeconds: 4 // 0 = do not move by itself
     },

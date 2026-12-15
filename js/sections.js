@@ -180,7 +180,10 @@
         ["pointerleave", "pointercancel", "focusout"].forEach((t) => box.addEventListener(t, () => { paused = false; }));
         box.addEventListener("touchend", () => setTimeout(() => { paused = false; }, 4000), { passive: true });
         if (f.autoSlideSeconds > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-            setInterval(() => { if (!paused && !document.hidden) move(1); }, f.autoSlideSeconds * 1000);
+            {
+            const phone = window.matchMedia("(max-width: 760px)"); // phones: no automatic sliding, visitors swipe or use the arrows
+            setInterval(() => { if (!paused && !document.hidden && !phone.matches) move(1); }, f.autoSlideSeconds * 1000);
+        }
     }
 
     const w = F.why, st = F.story, h = F.steps, l = F.lookbook, q = F.faq;

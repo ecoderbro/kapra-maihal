@@ -2407,3 +2407,5 @@ img.broken { opacity: 0 }
 .steps .xlist { list-style: none; counter-reset: st }
 .steps .xlist li { counter-increment: st }
 .steps .xlist li h3::before { content: counter(st) ". "; color: var(--maroon) }
+
+@media (max-width:760px) { .det .gdesc { margin: 1.1rem 0 .4rem } }
