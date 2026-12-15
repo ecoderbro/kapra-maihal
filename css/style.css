@@ -2409,3 +2409,494 @@ img.broken { opacity: 0 }
 .steps .xlist li h3::before { content: counter(st) ". "; color: var(--maroon) }
 
 @media (max-width:760px) { .det .gdesc { margin: 1.1rem 0 .4rem } }
+
+
+/* =====================================================================
+   HOME PAGE COLLECTIONS: Season collection, New arrivals, all-categories grid,
+   social slider. Also the new Shop page heading.
+   ===================================================================== */
+
+/* ---- big pictures, as tall as the hero ---- */
+.xban {
+    --veil: var(--maroon);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(22rem, 46vw, 34rem); /* the script then sets the exact hero height */
+    padding: clamp(4.5rem, 13vw, 9rem) 0;
+    color: var(--paper);
+    background: linear-gradient(120deg, #4a1019 0%, var(--maroon) 52%, #a5505c 100%)
+}
+
+.xban-season {
+    --veil: #1d2a37;
+    background: linear-gradient(120deg, #141d27 0%, #2b3d50 52%, #7488a0 100%)
+}
+
+.xban-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: var(--d);
+    background-size: cover;
+    background-position: center;
+    transition: transform 1.6s var(--ease), opacity 1.1s ease
+}
+
+.xban::before { /* soft shade so the words stay readable on any picture */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(12, 8, 8, .72) 0%, rgba(12, 8, 8, .22) 48%, rgba(12, 8, 8, 0) 100%), linear-gradient(90deg, rgba(12, 8, 8, .5) 0%, rgba(12, 8, 8, 0) 62%)
+}
+
+.xban::after { /* the coloured curtain that pulls away */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--veil);
+    pointer-events: none;
+    transform: translateX(calc(var(--dir, 1) * -101%));
+    transition: transform 1.15s var(--ease)
+}
+
+.xban .wrap {
+    position: relative;
+    z-index: 2
+}
+
+.xban-in {
+    max-width: 34rem
+}
+
+.xban h2 {
+    font-size: clamp(2.3rem, 7.2vw, 4.8rem);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    line-height: 1.04;
+    margin-bottom: .8rem;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .35)
+}
+
+.xban p {
+    color: #f2e3d6;
+    font-size: 1.12rem;
+    max-width: 28rem;
+    margin: 0 0 1.7rem;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .4)
+}
+
+.xban .btn {
+    padding-inline: 2.2rem
+}
+
+/* before it scrolls into view: curtain closed, picture off to the side, words waiting */
+.xban.pre::after {
+    transform: translateX(0)
+}
+
+.xban.pre .xban-img {
+    opacity: .25;
+    transform: translateX(calc(var(--dir, 1) * 7%)) scale(1.1)
+}
+
+.xban-in>* {
+    transition: transform .9s var(--ease), opacity .9s ease;
+    transition-delay: .55s
+}
+
+.xban-in>*:nth-child(2) {
+    transition-delay: .68s
+}
+
+.xban-in>*:nth-child(3) {
+    transition-delay: .82s
+}
+
+.xban.pre .xban-in>* {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 3rem))
+}
+
+/* ---- sliders ---- */
+.xcol,
+.xban,
+#featured,
+#categories {
+    scroll-margin-top: 6.8rem /* clears the sticky header and the links bar */
+}
+
+.xsec .xhead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem
+}
+
+.xsec .xhead h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem)
+}
+
+.xhead p {
+    color: var(--mute);
+    margin-top: .35rem;
+    max-width: 46ch
+}
+
+.xctl {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    flex: none
+}
+
+.xctl .arrows {
+    margin: 0
+}
+
+.xmore {
+    color: var(--maroon);
+    font-weight: 500;
+    text-underline-offset: .25em;
+    white-space: nowrap
+}
+
+.xtrack {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch
+}
+
+.xprog {
+    height: 2px;
+    margin-top: 1rem;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden
+}
+
+.xprog span {
+    display: block;
+    height: 100%;
+    width: 25%;
+    background: var(--maroon);
+    border-radius: 2px;
+    transition: transform .12s linear
+}
+
+.tag.new {
+    background: var(--maroon)
+}
+
+/* categories on the home page: same boxes as the shop page, but they are links */
+.catgrid a.catbox {
+    text-decoration: none
+}
+
+.xcats .catgrid {
+    padding: 0
+}
+
+/* ---- social slider ---- */
+.xsocial {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding: 3rem 0
+}
+
+.stile {
+    position: relative;
+    display: block;
+    aspect-ratio: 1/1;
+    border-radius: var(--r);
+    overflow: hidden;
+    background: var(--line);
+    color: var(--paper);
+    text-decoration: none
+}
+
+.stile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s var(--ease)
+}
+
+.stile:hover img {
+    transform: scale(1.06)
+}
+
+.sbadge {
+    position: absolute;
+    top: .7rem;
+    left: .7rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 253, 248, .94);
+    color: var(--maroon);
+    display: grid;
+    place-items: center
+}
+
+.sbadge .fi svg,
+.sfollow .fi svg,
+.xfollow .fi svg {
+    margin: 0
+}
+
+.sbadge .fi svg {
+    width: 20px;
+    height: 20px
+}
+
+.scap {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.2rem .9rem .8rem;
+    font-size: .92rem;
+    line-height: 1.3;
+    background: linear-gradient(to top, rgba(0, 0, 0, .72), rgba(0, 0, 0, 0))
+}
+
+.sfollow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .35rem;
+    min-height: 100%;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--ivory);
+    text-decoration: none;
+    transition: transform .3s var(--ease), box-shadow .3s
+}
+
+.sfollow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(28, 26, 24, .12)
+}
+
+.sfollow .fi {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--maroon);
+    color: var(--paper);
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .6rem
+}
+
+.sfollow .fi svg {
+    width: 26px;
+    height: 26px
+}
+
+.sfollow h3 {
+    font-size: 1.6rem
+}
+
+.sfollow p {
+    color: var(--mute);
+    font-size: .95rem;
+    margin-bottom: .8rem
+}
+
+.sfollow .btn {
+    margin-top: auto
+}
+
+.xfollow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: 1.2rem
+}
+
+.xfollow a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 42px;
+    padding: .4rem 1rem .4rem .8rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 99px;
+    text-decoration: none;
+    font-size: .92rem
+}
+
+.xfollow .fi svg {
+    width: 18px;
+    height: 18px;
+    color: var(--maroon)
+}
+
+/* ---- shop page heading ---- */
+.shophead {
+    padding: 2rem 0 0
+}
+
+.shophead h1 {
+    font-size: clamp(2.2rem, 5.5vw, 3.6rem)
+}
+
+.shophead p {
+    color: var(--mute);
+    margin-top: .4rem
+}
+
+.shophead+.tools {
+    padding-top: 1.2rem
+}
+
+@media(hover:none) {
+    .sfollow:hover {
+        transform: none;
+        box-shadow: none
+    }
+    .stile:hover img {
+        transform: none
+    }
+}
+
+/* ---- phones: pictures as tall as the hero, sliders that peek in from the screen edge and swipe ---- */
+@media(max-width:760px) {
+    .xban {
+        min-height: 0;
+        padding: 3.2rem 0 2.4rem
+    }
+    .xban-img {
+        background-image: var(--m, var(--d))
+    }
+    .xban::before {
+        background: linear-gradient(to top, rgba(12, 8, 8, .8) 0%, rgba(12, 8, 8, .3) 55%, rgba(12, 8, 8, .05) 100%)
+    }
+    .xban h2 {
+        font-size: clamp(1.9rem, 9vw, 2.6rem);
+        letter-spacing: .08em
+    }
+    .xban p {
+        font-size: .95rem;
+        margin-bottom: 1.2rem
+    }
+    .xsec .xhead h2 {
+        font-size: 1.55rem
+    }
+    .xhead p {
+        font-size: .9rem
+    }
+    .xctl .arrows {
+        display: none
+    }
+    .xtrack {
+        margin-inline: -4vw;
+        padding-inline: 4vw;
+        scroll-padding-inline: 4vw;
+        grid-auto-columns: 66%
+    }
+    .strack {
+        grid-auto-columns: 72%
+    }
+    .strack-posts {
+        grid-auto-columns: 62%
+    }
+    .xprog {
+        margin-top: .8rem
+    }
+    .xsocial {
+        padding: 2rem 0
+    }
+    .sfollow {
+        padding: 1.2rem
+    }
+    .sfollow h3 {
+        font-size: 1.35rem
+    }
+    .shophead {
+        padding-top: 1.3rem
+    }
+    .shophead p {
+        font-size: .92rem
+    }
+}
+
+@media(max-width:340px) {
+    .xtrack {
+        grid-auto-columns: 74%
+    }
+}
+
+
+/* ---- links at the top of every page: Season collection, New arrivals, Featured ---- */
+.qbar {
+    border-top: 1px solid var(--line)
+}
+
+.qinner {
+    display: flex;
+    gap: .25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch
+}
+
+.qinner::-webkit-scrollbar {
+    display: none
+}
+
+.qinner a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+    padding: .4rem 1rem;
+    border-radius: 99px;
+    font-size: .84rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .25s
+}
+
+.qinner a:first-child {
+    margin-left: auto
+}
+
+.qinner a:last-child {
+    margin-right: auto
+}
+
+.qinner a:hover {
+    background: var(--line)
+}
+
+.qinner a.qs {
+    color: var(--maroon);
+    font-weight: 600
+}
+
+.qinner a.qs::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor
+}
+
+@media(max-width:760px) {
+    .qinner a {
+        min-height: 38px;
+        padding: .3rem .85rem;
+        font-size: .78rem
+    }
+}

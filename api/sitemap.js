@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   await getProducts(req, box);
   let products = [];
   try { products = JSON.parse(body).products; } catch (e) {}
-  const urls = ["/", "/contact.html", "/policies.html"]
+  const urls = ["/", "/shop.html", "/contact.html", "/policies.html"]
     .concat(products.map((p) => "/product.html?id=" + encodeURIComponent(p.id)));
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res.setHeader("Cache-Control", products.length ? "public, s-maxage=3600, stale-while-revalidate=86400" : "no-store");

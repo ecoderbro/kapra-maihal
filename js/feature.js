@@ -19,13 +19,20 @@ window.FEATURES = {
     },
 
     // needsBank: true = this bar only appears once you have filled in at least one account in js/bank.js
-    announcement: { show: true, needsBank: true, text: "Pay by bank deposit? Send us your payment screenshot on WhatsApp", link: "index.html#shop" },
+    announcement: { show: true, needsBank: true, text: "Pay by bank deposit? Send us your payment screenshot on WhatsApp", link: "shop.html" },
 
-    saleBanner: { show: false, title: "Sale is on", text: "Selected designs at lower prices.", button: "Shop now", link: "index.html#shop", image: "" },
+    saleBanner: { show: false, title: "Sale is on", text: "Selected designs at lower prices.", button: "Shop now", link: "shop.html", image: "" },
+
+    // All your categories on the home page, shown as boxes (they link to the shop page)
+    categories: { show: true, title: "Shop by category", text: "Find your shawl by collection." },
+
+    // The links at the top of every page: [Season] Collection, New Arrivals, Featured Products. show: false hides them.
+    topbar: { show: true },
 
     featured: {
         show: true,
-        title: "Featured Shawls",
+        title: "Featured shawls",
+        navLabel: "Featured Products", // the link at the top of every page
         // Write product ids from your Google Sheet, e.g. ["P001", "P004"].
         // Leave empty to show sale items first, then the newest.
         ids: [],

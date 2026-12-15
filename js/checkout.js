@@ -85,7 +85,7 @@
             root.replaceChildren(el("div", { class: "empty" },
                 el("h2", {}, "Your cart is empty"),
                 el("p", { class: "note" }, "Add something you love, then come back to check out."),
-                el("a", { class: "btn solid", href: "index.html#shop" }, "Start shopping")));
+                el("a", { class: "btn solid", href: "shop.html" }, "Start shopping")));
             return;
         }
         const t = K.totals();
@@ -179,7 +179,7 @@
                 el("p", {}, bank ? SEND : "We will contact you to confirm your order."),
                 bank ? bankCards() : null,
                 wa,
-                el("a", { class: "btn outline", style: "margin-top:.8rem", href: "index.html#shop" }, "Continue shopping")));
+                el("a", { class: "btn outline", style: "margin-top:.8rem", href: "shop.html" }, "Continue shopping")));
             window.scrollTo({ top: 0, behavior: "smooth" });
             K.loadProducts(true).catch(() => {}); // refresh stock
         } catch (err) {

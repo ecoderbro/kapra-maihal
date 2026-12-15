@@ -50,8 +50,11 @@
     // eager = true for photos the visitor sees first; all others wait until scrolled near
     // A photo that fails once (slow network, busy image host) is tried again by itself up to 3 times,
     // and again when the visitor hovers over it, comes back online or returns to the tab.
-    K.img = (src, alt, eager) => {
-        const base = src || "";
+    K.img = (src, alt, eager, thumb) => {
+        const full = src || "";
+        // small cards use the 500 px copy in images/thumbs (made by optimize_images.py); if it is missing, the full photo is used
+        const small = thumb && /^images\/[^/]+$/.test(full) ? full.replace("images/", "images/thumbs/") : "";
+        let base = small || full;
         let tries = 0;
         const im = el("img", {
             src: base,
@@ -63,6 +66,7 @@
         const again = () => { im.src = base + (base.includes("?") ? "&" : "?") + "r=" + tries + "x" + (Date.now() % 100000); };
         im.addEventListener("load", () => im.classList.remove("broken"));
         im.addEventListener("error", () => {
+            if (small && base === small) { base = full; im.src = full; return; } // no small copy: use the full photo
             if (!base || base.startsWith("data:")) { im.classList.add("broken"); return; }
             if (tries < 3) { tries++; setTimeout(again, 700 * tries); } else im.classList.add("broken");
         });

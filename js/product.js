@@ -1,4 +1,4 @@
-// ===== Product page: photo left, details right, same-category suits below =====
+// ===== Product page: photo left, details right, same-category shawls below =====
 (function() {
     const K = window.KM,
         C = K.C,
@@ -255,7 +255,7 @@
         }
         render(p);
         recent(p, list);
-        // more suits from the SAME category
+        // more shawls from the SAME category
         const rel = p.category ? list.filter((x) => x.id !== p.id && x.category === p.category) : [];
         if (rel.length) {
             $("relTitle").textContent = "More in " + p.category;

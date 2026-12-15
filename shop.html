@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="icon" type="image/png" sizes="48x48" href="images/logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop — ZARÉEN</title>
+    <link rel="preconnect" href="https://script.google.com">
+    <link rel="preconnect" href="https://script.googleusercontent.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- fonts load in the background, so the page never waits for Google Fonts -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap"></noscript>
+    <link rel="stylesheet" href="css/style.css">
+    <meta name="description" content="Browse every ZARÉEN shawl by collection. Sort by price, filter by sale and stock.">
+    <link rel="canonical" href="https://www.atzareen.store/shop.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ZARÉEN">
+    <meta property="og:title" content="Shop — ZARÉEN">
+    <meta property="og:description" content="Browse every ZARÉEN shawl by collection.">
+    <meta property="og:url" content="https://www.atzareen.store/shop.html">
+    <meta property="og:image" content="https://www.atzareen.store/images/logo.png">
+</head>
+
+<body>
+    <header class="top">
+        <div class="wrap bar">
+            <a class="brand" href="index.html" data-shop="NAME">ZARÉEN</a>
+            <nav class="nav"><a class="on" href="shop.html">Shop</a><a class="" href="contact.html">Contact</a><button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span id="cartCount">0</span></button></nav>
+        </div>
+    </header>
+
+    <main class="wrap" id="shop">
+        <div class="shophead">
+            <h1 id="shopTitle">Shop by category</h1>
+            <p>Pick a collection, or browse every shawl.</p>
+        </div>
+        <div class="tools">
+            <div class="chips" id="chips"></div>
+            <div class="sortbar">
+                <label class="sr" for="sort">Sort by</label>
+                <select id="sort">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="new">Newest first</option>
+                    <option value="low">Price: low to high</option>
+                    <option value="high">Price: high to low</option>
+                    <option value="az">Name: A to Z</option>
+                </select>
+                <button type="button" class="chip" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters</button>
+                <span class="count" id="count" aria-live="polite"></span>
+            </div>
+            <div class="filters" id="filters" hidden>
+                <label>Lowest price <input type="number" id="pMin" inputmode="numeric" min="0" placeholder="Min"></label>
+                <label>Highest price <input type="number" id="pMax" inputmode="numeric" min="0" placeholder="Max"></label>
+                <label class="chk"><input type="checkbox" id="fSale"> On sale</label>
+                <label class="chk"><input type="checkbox" id="fStock"> In stock only</label>
+                <button type="button" class="linkbtn" id="fClear">Clear filters</button>
+            </div>
+        </div>
+        <p id="status" class="status">Loading products…</p>
+        <div class="grid" id="grid"></div>
+    </main>
+    <footer>
+        <div class="wrap" id="footInfo"><strong class="fb">ZARÉEN</strong></div>
+    </footer>
+
+    <!-- Cart drawer -->
+    <div class="overlay" id="overlay" hidden></div>
+    <aside class="drawer" id="drawer" hidden aria-label="Your cart">
+        <div class="d-head">
+            <h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div>
+        <div class="d-body" id="drawerBody"></div>
+    </aside>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/feature.js"></script>
+    <script src="js/bank.js"></script>
+    <script src="js/sections.js"></script>
+    <script src="js/newarrival.js"></script>
+    <script src="js/seasons.js"></script>
+    <script src="js/social.js"></script>
+    <script src="js/collections.js"></script>
+    <script src="js/shop.js"></script>
+</body>
+
+</html>

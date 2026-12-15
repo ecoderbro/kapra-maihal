@@ -34,10 +34,10 @@
     upShow();
 
     // ----- category dropdown in the header -----
-    const C = K.C, shopLink = document.querySelector('.nav a[href="index.html#shop"]');
+    const C = K.C, shopLink = document.querySelector('.nav a[href="shop.html"]');
     const names = () => [...new Set(K.products.map((p) => p.category).filter(Boolean))];
     const inCat = (c) => K.products.filter((p) => p.category === c);
-    const catUrl = (c) => "index.html?cat=" + encodeURIComponent(c) + "#shop";
+    const catUrl = (c) => "shop.html?cat=" + encodeURIComponent(c);
     const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
     const panel = el("div", { class: "mega", id: "mega", hidden: "hidden" });
     const toggle = el("button", { type: "button", class: "megabtn" + (shopLink.classList.contains("on") ? " on" : ""), "aria-expanded": "false", "aria-controls": "mega" }, "Shop ▾");
@@ -80,6 +80,8 @@
         whatsapp: "M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm4.800 13.800c-.2.6-1.200 1.200-1.700 1.200-1.500.2-3.500-.8-5-2.300S7.600 11.500 7.800 10c.1-.5.6-1.500 1.200-1.700h.9l1.200 2.700-.8 1.200c.8 1.600 1.900 2.700 3.500 3.500l1.200-.8 2 1z"
     };
     const icon = (n) => { const s = el("span", { class: "fi fi-" + n }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + ICONS[n] + '"/></svg>'; return s; };
+    K.icon = icon; // reused by js/collections.js (social slider)
+    K.hasIcon = (n) => !!ICONS[n];
     const foot = $("footInfo"), ft = F.footer || {};
     const catCol = el("div", {}, el("h3", {}, "Product categories"), el("div", { class: "fcats" }));
     if (foot) {
@@ -110,7 +112,7 @@
     const fillStrip = () => { if (strip) strip.replaceChildren(...F.strip.items.concat(K.products.length ? [plural(K.products.length, "product", "products"), plural(names().length, "category", "categories")] : []).map((t) => el("span", {}, t))); };
     fillStrip();
     K.loadProducts().then(() => { fillMenu(); fillCats(); fillStrip(); }).catch(() => {
-        panel.replaceChildren(el("a", { class: "mall", href: "index.html#shop" }, "View all products"));
+        panel.replaceChildren(el("a", { class: "mall", href: "shop.html" }, "View all products"));
     });
 
     // ----- policies page -----
@@ -123,9 +125,16 @@
         if (target) target.scrollIntoView();
     }
 
-    // ----- product page: "How ordering works" and FAQ under the product -----
-    const pb = $("prodBottom");
-    if (pb) {
+    // ----- every page except the home page: "Why shop", "How ordering works" and FAQ above the footer -----
+    // (the home page builds its own copy lower down; the texts come from js/feature.js)
+    if (!$("homeBottom")) {
+        let pb = $("prodBottom");
+        if (!pb) { // pages without a ready slot: make one just above the footer
+            pb = el("div", { id: "pageExtras" });
+            const foot = document.querySelector("footer");
+            if (foot) foot.before(pb);
+        }
+        if (on(F.why)) pb.append(sec("why", F.why.title, pic(F.why.image, F.why.title, "wide"), cards("div", F.why.items)));
         if (on(F.steps)) pb.append(sec("steps", F.steps.title, cards("ol", F.steps.items)));
         if (on(F.faq)) pb.append(sec("faq", F.faq.title, F.faq.items.map((i) => el("details", {}, el("summary", {}, i.q), el("p", {}, i.a)))));
     }
@@ -149,8 +158,9 @@
         const box = sec("featured", f.title, track, el("div", { class: "arrows" },
             el("button", { type: "button", "aria-label": "Previous products", onclick: () => move(-1) }, "‹"),
             el("button", { type: "button", "aria-label": "Next products", onclick: () => move(1) }, "›")));
+        box.id = "featured";
         box.hidden = true;
-        top.append(box);
+        ($("homeFeatured") || top).append(box); // sits right under New arrivals on the home page
         const fill = () => {
             const norm = (s) => String(s == null ? "" : s).trim().toLowerCase();
             // each entry in ids can be "P001", or { id: "P001", colour: "White" }, or ["P001", "White"]
