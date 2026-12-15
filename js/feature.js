@@ -25,7 +25,7 @@ window.FEATURES = {
 
     featured: {
         show: true,
-        title: "Featured suits",
+        title: "Featured Shawls",
         // Write product ids from your Google Sheet, e.g. ["P001", "P004"].
         // Leave empty to show sale items first, then the newest.
         ids: [],
