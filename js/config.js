@@ -14,6 +14,11 @@ window.SHOP = {
     USD_RATE: 280,
     MAX_QTY: 10, // most pieces of one item per order
 
+    // Product video (YouTube link in the "Video" column of your Products sheet).
+    // The video is shown a little bigger than its frame so YouTube's title and logo fall outside the frame and are cut off.
+    // 1.3 is right for videos made 3:4 (1080 x 1440). If you upload phone videos (9:16, 1080 x 1920) write 1.35.
+    VIDEO_ZOOM: 1.3,
+
     // Contact details
     PHONE: "+92 305 8946649",
     WHATSAPP: "923058946649", // digits only: country code 92 + number without the leading 0
