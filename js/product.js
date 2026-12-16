@@ -19,6 +19,147 @@
     let watcher = null; // shows the bottom "Add to cart" bar on phones once the main button scrolls out of view
     const BAG = '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>';
 
+    // ===== product video: a YouTube link from the "Video" column, shown first =====
+    // Only play/pause and sound on/off are offered. YouTube's own buttons are switched off, a clear layer sits on top so
+    // nothing can be clicked inside YouTube's player, and the video is shown a little bigger than its frame
+    // (VIDEO_ZOOM in config.js) so YouTube's title bar and logo fall outside the frame.
+    const ytId = (v) => {
+        v = String(v || "").trim();
+        if (/^[\w-]{11}$/.test(v)) return v;
+        const m = v.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/i);
+        return m ? m[1] : "";
+    };
+    const ICO = {
+        play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5h3.6v15H7zM13.4 4.5H17v15h-3.6z"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.8 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>',
+        mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.5 9.5 5 5m0-5-5 5"/></svg>'
+    };
+    let ytApi = null; // YouTube's player code is downloaded once, the first time a video is needed
+    function loadYT() {
+        if (ytApi) return ytApi;
+        ytApi = new Promise((ok, no) => {
+            if (window.YT && window.YT.Player) return ok(window.YT);
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => { if (prev) prev();
+                ok(window.YT); };
+            const sc = document.createElement("script");
+            sc.src = "https://www.youtube.com/iframe_api";
+            sc.async = true;
+            sc.onerror = () => no(new Error("YouTube could not load"));
+            document.head.appendChild(sc);
+            setTimeout(() => no(new Error("YouTube took too long")), 15000);
+        });
+        ytApi.catch(() => { ytApi = null; });
+        return ytApi;
+    }
+    let curVideo = null; // the video of the product on screen (removed when the page redraws)
+
+    function mkVideo(id, onFail) {
+        const zoom = Number(C.VIDEO_ZOOM) > 1 ? Number(C.VIDEO_ZOOM) : 1.3;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; // those visitors press play themselves
+        const holder = el("div", { class: "vframe" }); // YouTube swaps this for its player
+        const wrap = el("div", { class: "vwrap" }, holder);
+        wrap.style.setProperty("--vz", String(zoom));
+        const shield = el("div", { class: "vshield" });
+        const big = el("button", { type: "button", class: "vbig", "aria-label": "Play video", hidden: "hidden" });
+        const bPlay = el("button", { type: "button", class: "vbtn" });
+        const bMute = el("button", { type: "button", class: "vbtn" });
+        const box = el("div", { class: "vbox" }, wrap, shield, big, el("div", { class: "vctl" }, bPlay, bMute));
+        box.style.backgroundImage = "url('https://i.ytimg.com/vi/" + id + "/hqdefault.jpg')"; // shows while the player loads
+        box.addEventListener("keydown", (e) => e.stopPropagation()); // so Enter/Space on these buttons is not taken by the photo zoom
+        big.innerHTML = ICO.play;
+        let player = null, ready = false, playing = false, muted = true, userPaused = calm, active = true, inView = true, tabOn = !document.hidden, dead = false;
+
+        const paint = () => {
+            bPlay.innerHTML = playing ? ICO.pause : ICO.play;
+            bPlay.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+            bMute.innerHTML = muted ? ICO.mute : ICO.sound;
+            bMute.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+            big.hidden = playing || !ready;
+        };
+        paint();
+        // plays only while it is the photo on screen, in view, in the open tab, and the visitor has not paused it
+        const sync = () => {
+            if (!ready || dead) return;
+            const want = active && inView && tabOn && !userPaused;
+            try {
+                if (want && !playing) player.playVideo();
+                else if (!want && playing) player.pauseVideo();
+            } catch (e) {}
+        };
+        const toggle = () => {
+            if (!ready || dead) return;
+            try {
+                if (playing) { userPaused = true;
+                    player.pauseVideo(); } else { userPaused = false;
+                    player.playVideo(); }
+            } catch (e) {}
+        };
+        bPlay.addEventListener("click", toggle);
+        big.addEventListener("click", toggle);
+        shield.addEventListener("click", toggle);
+        bMute.addEventListener("click", () => {
+            if (!ready || dead) return;
+            try { if (muted) { player.unMute();
+                    player.setVolume(100); } else player.mute();
+                muted = !muted; } catch (e) {}
+            paint();
+        });
+
+        function onReady() {
+            ready = true;
+            try { player.mute(); } catch (e) {}
+            try { const f = player.getIframe();
+                f.setAttribute("tabindex", "-1");
+                f.setAttribute("title", "Product video"); } catch (e) {}
+            paint();
+            sync();
+        }
+
+        function onState(e) {
+            const st = e.data; // 1 playing, 2 paused, 3 buffering, 0 ended
+            if (st === 0) { try { player.playVideo(); } catch (x) {} return; } // loop
+            playing = st === 1 || st === 3;
+            if (st === 1) box.classList.add("live"); // the video fades in once it really plays
+            paint();
+        }
+        const io = "IntersectionObserver" in window ? new IntersectionObserver((en) => { inView = en[0].isIntersecting;
+            sync(); }, { threshold: 0.2 }) : null;
+        if (io) io.observe(box);
+        const vis = () => { tabOn = !document.hidden;
+            sync(); };
+        document.addEventListener("visibilitychange", vis);
+
+        const api = {
+            id,
+            box,
+            enter() { active = true;
+                sync(); },
+            leave() { active = false;
+                sync(); },
+            destroy() {
+                dead = true;
+                document.removeEventListener("visibilitychange", vis);
+                if (io) io.disconnect();
+                try { if (player && player.destroy) player.destroy(); } catch (e) {}
+            }
+        };
+
+        function fail() { // private video, embedding switched off, or YouTube blocked: the shop carries on with photos only
+            if (dead) return;
+            api.destroy();
+            if (onFail) onFail();
+        }
+        loadYT().then((YT) => {
+            if (dead) return;
+            const vars = { autoplay: userPaused ? 0 : 1, mute: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: id, cc_load_policy: 0 };
+            if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+            player = new YT.Player(holder, { host: "https://www.youtube-nocookie.com", videoId: id, width: "100%", height: "100%", playerVars: vars, events: { onReady, onStateChange: onState, onError: fail } });
+        }).catch(fail);
+        return api;
+    }
+
     function removeBar() {
         document.querySelectorAll(".sticky").forEach((n) => n.remove());
         document.body.classList.remove("has-sticky", "sticky-on");
@@ -42,14 +183,22 @@
 
     function render(p) {
         removeBar();
+        if (curVideo) { curVideo.destroy();
+            curVideo = null; }
         document.title = p.name + " — " + C.NAME;
         seo(p);
         const sel = { size: p.sizes.length === 1 ? p.sizes[0] : "", colour: (wantedColour && p.colours.find((c) => c.trim().toLowerCase() === wantedColour.trim().toLowerCase())) || p.colours[0] || "", qty: 1 }; // the colour from the link, else the first colour, is already chosen
 
-        // left: big photo (tap to zoom) + thumbnails (they change when a colour is picked)
+        // left: the video (when the product has one) first, then the big photo (tap to zoom) + thumbnails (they change when a colour is picked)
         let photos = [],
-            cur = 0;
-        const zoomNow = () => K.zoom(photos, cur, pick);
+            cur = 0, // slot on screen: 0 is the video when there is one, then the photos
+            hasVid = false,
+            vid = null;
+        const off = () => (hasVid ? 1 : 0);
+        const total = () => photos.length + off();
+        const onVideo = () => hasVid && cur === 0;
+        const zoomNow = () => { if (!onVideo()) K.zoom(photos, cur - off(), (j) => pick(j + off())); };
+        const imgBox = el("div", { class: "pimg" });
         const main = el("div", {
             class: "main",
             role: "button",
@@ -58,10 +207,10 @@
             onclick: zoomNow,
             onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault();
                     zoomNow(); } }
-        });
+        }, imgBox);
         const thumbs = el("div", { class: "thumbs" });
 
-        const step = (d) => { if (photos.length > 1) pick((cur + d + photos.length) % photos.length); };
+        const step = (d) => { if (total() > 1) pick((cur + d + total()) % total()); };
         const arrows = [-1, 1].map((d) => el("button", { type: "button", class: "garrow " + (d < 0 ? "l" : "r"), "aria-label": d < 0 ? "Previous photo" : "Next photo", onclick: () => step(d) }, d < 0 ? "‹" : "›"));
         const stage = el("div", { class: "stage" }, main, arrows);
         let x0 = null;
@@ -78,20 +227,53 @@
 
         function pick(i) {
             cur = i;
-            main.replaceChildren(img(photos[i], p.name, true));
+            const v = onVideo();
+            main.classList.toggle("is-video", v);
+            main.setAttribute("role", v ? "group" : "button");
+            main.setAttribute("aria-label", v ? "Product video" : "Zoom photo");
+            if (hasVid) { // the video stays on the page (so it does not reload); it just plays or pauses
+                vid.box.hidden = !v;
+                if (v) vid.enter(); else vid.leave();
+            }
+            imgBox.hidden = v;
+            if (!v) imgBox.replaceChildren(img(photos[i - off()], p.name, true));
             thumbs.querySelectorAll("button").forEach((b, n) => b.classList.toggle("on", n === i));
         }
 
-        function setPhotos(list) {
+        // toPhoto: true after a colour is picked, so the visitor sees that colour's photo instead of the video
+        function setPhotos(list, toPhoto) {
             photos = list;
-            cur = 0;
-            main.replaceChildren(img(list[0], p.name, true));
-            thumbs.replaceChildren(...(list.length > 1 ? list.map((src, i) =>
-                el("button", { type: "button", class: i ? "" : "on", "aria-label": "Photo " + (i + 1), onclick: () => pick(i) }, img(src, "", false, true))) : []));
+            const items = list.map((src, n) =>
+                el("button", { type: "button", "aria-label": "Photo " + (n + 1), onclick: () => pick(n + off()) }, img(src, "", false, true)));
+            if (hasVid) {
+                const mark = el("span", { class: "vplayic" });
+                mark.innerHTML = ICO.play;
+                items.unshift(el("button", { type: "button", class: "vth", "aria-label": "Product video", onclick: () => pick(0) },
+                    img("https://i.ytimg.com/vi/" + vid.id + "/hqdefault.jpg", "", false), mark));
+            }
+            thumbs.replaceChildren(...(items.length > 1 ? items : []));
+            pick(hasVid && toPhoto && list.length ? 1 : 0);
         }
-        const showArrows = () => arrows.forEach((b) => { b.hidden = photos.length < 2; });
-        setPhotos(K.photosFor(p, sel.colour)); // single-colour products show that colour's photos straight away
+        const showArrows = () => arrows.forEach((b) => { b.hidden = total() < 2; });
 
+        const vId = ytId(p.video);
+        if (vId) {
+            vid = mkVideo(vId, () => { // the video could not be played: drop it and show the photos
+                if (!hasVid) return;
+                hasVid = false;
+                const gone = vid;
+                vid = null;
+                curVideo = null;
+                gone.box.remove();
+                main.classList.remove("is-video");
+                setPhotos(photos);
+                showArrows();
+            });
+            hasVid = true;
+            curVideo = vid;
+            main.prepend(vid.box);
+        }
+        setPhotos(K.photosFor(p, sel.colour)); // video first; a product without a video starts on its photos as before
         showArrows();
 
         // right: options
@@ -104,7 +286,7 @@
                     class: "opt" + (sel[key] === v ? " on" : ""),
                     onclick: (ev) => {
                         sel[key] = v;
-                        if (key === "colour") { setPhotos(K.photosFor(p, v)); showArrows(); } // show this colour's photos
+                        if (key === "colour") { setPhotos(K.photosFor(p, v), true); showArrows(); } // show this colour's photos
                         err.textContent = "";
                         row.querySelectorAll(".opt").forEach((b) => b.classList.remove("on"));
                         ev.currentTarget.classList.add("on");

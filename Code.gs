@@ -6,6 +6,7 @@
  *
  * Colour photos: each product can have up to 4 photos per colour, kept in a "ColourImages"
  * tab inside the PRODUCTS spreadsheet (run setupColourImages once to create it).
+ * Video: the Products tab has a "Video" column (just before Image 1). Paste a YouTube link there; the shop plays it first on the product page.
  * Payment: the Payment column shows "Bank Deposit" or "Cash on Delivery".
  */
 const PRODUCTS_FILE_ID = "18otj7ay0A7oD9j__WW0RquxH3Tj-8Ypt5k4_L_JsmXc";  // REPLACE with the ID of your NEW Products sheet
@@ -19,7 +20,7 @@ const MAX_COLOUR_PHOTOS = 4;     // most photos shown for one colour
 const OWNER_EMAIL = "atzareen@gmail.com";          // optional: email to notify about each new order
 const STATUSES = ["New Order", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled", "Returned"];
 const P_HEADERS = ["ID", "Name", "Category", "Price", "Sale Price", "Sizes", "Colours", "Stock",
-  "Image 1", "Image 2", "Image 3", "Description", "Active"];
+  "Video", "Image 1", "Image 2", "Image 3", "Description", "Active"];
 const C_HEADERS = ["Product ID", "Colour", "Image 1", "Image 2", "Image 3", "Image 4"];
 const O_HEADERS = ["Order ID", "Date", "Customer Name", "Phone", "Email", "City", "Address",
   "Items", "Subtotal", "Delivery", "Total", "Payment", "Note", "Status"];
@@ -32,7 +33,7 @@ function setupProducts() {
     .setFontWeight("bold").setBackground("#7a1f2b").setFontColor("#ffffff");
   sh.setFrozenRows(1);
   const yn = SpreadsheetApp.newDataValidation().requireValueInList(["Yes", "No"], true).build();
-  sh.getRange(2, 13, sh.getMaxRows() - 1, 1).setDataValidation(yn);
+  sh.getRange(2, P_HEADERS.indexOf("Active") + 1, sh.getMaxRows() - 1, 1).setDataValidation(yn);
   sh.setColumnWidths(1, P_HEADERS.length, 130);
 }
 
@@ -94,6 +95,15 @@ function readColourImages(ss) {
   return out;
 }
 
+// Turns any YouTube link (watch?v=, youtu.be/, shorts/, embed/, live/) or a bare video id into the 11-character video id.
+// Anything that is not a YouTube link gives "" (so a typo in the sheet can never break the shop).
+function ytId(v) {
+  const s = String(v || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/i);
+  return m ? m[1] : "";
+}
+
 // Reads the Products tab into a list of objects (columns found by header name)
 function readProducts(ss) {
   const sh = (ss || SpreadsheetApp.openById(PRODUCTS_FILE_ID)).getSheetByName(PRODUCTS_TAB);
@@ -113,6 +123,7 @@ function readProducts(ss) {
       price: Number(v[col["Price"]]) || 0, salePrice: Number(v[col["Sale Price"]]) || 0,
       sizes: split(v[col["Sizes"]]), colours: split(v[col["Colours"]]),
       stock: Math.max(0, Math.floor(Number(v[col["Stock"]]) || 0)),
+      video: ytId(v[col["Video"]]),
       images: [v[col["Image 1"]], v[col["Image 2"]], v[col["Image 3"]]].map(function (x) { return String(x || "").trim(); }).filter(Boolean),
       description: String(v[col["Description"]] || "").trim()
     });
@@ -121,7 +132,7 @@ function readProducts(ss) {
 }
 
 // ===== SPEED: the product list is kept ready in memory, so visitors never wait for the spreadsheet =====
-const CACHE_KEY = "products_v3";
+const CACHE_KEY = "products_v4";   // v4: product list now includes the Video column
 const CACHE_SECONDS = 600;           // kept for 10 minutes; the 5-minute timer below refreshes it before it runs out
 const CHUNK = 30000;                 // Google allows ~100 KB per cache entry, so a long list is stored in pieces
 

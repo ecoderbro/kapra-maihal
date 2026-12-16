@@ -48,8 +48,10 @@
         if ("IntersectionObserver" in window) { // the picture slides in the first time it scrolls into view
             b.classList.add("pre");
             const io = new IntersectionObserver((en) => {
-                if (en.some((e) => e.isIntersecting)) { b.classList.remove("pre");
-                    io.disconnect(); }
+                if (en.some((e) => e.isIntersecting)) {
+                    b.classList.remove("pre");
+                    io.disconnect();
+                }
             }, { threshold: 0.18 });
             io.observe(b);
         }
@@ -92,8 +94,12 @@
             bar.style.transform = "translateX(" + (p * (1 - w) / w * 100) + "%)";
         }
         let tick = 0;
-        track.addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0;
-                update(); }); }, { passive: true });
+        track.addEventListener("scroll", () => {
+            if (!tick) tick = requestAnimationFrame(() => {
+                tick = 0;
+                update();
+            });
+        }, { passive: true });
         window.addEventListener("resize", update);
 
         let paused = false,
@@ -122,8 +128,10 @@
         K.loadProducts().then(() => {
             fill();
             const before = K.onFresh;
-            K.onFresh = () => { if (before) before();
-                fill(); };
+            K.onFresh = () => {
+                if (before) before();
+                fill();
+            };
         }).catch(fail || (() => {}));
     }
 
