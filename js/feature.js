@@ -15,7 +15,7 @@ window.FEATURES = {
         logo: "images/logo.png",
         about: "ZARÉEN brings you clothing chosen with care, for the art of timeless beauty.",
         // paste your page links; an empty one is not shown (WhatsApp is added from config.js)
-        social: { facebook: "", instagram: "", tiktok: "", youtube: "" }
+        social: { facebook: "https://www.facebook.com/share/1FjtyrGthG/", instagram: "https://www.instagram.com/zeenatshawls0?knvt=bjBzZnM1Y3VkaHVk", tiktok: "https://www.tiktok.com/@zeenat.shawls?_r=1&_t=ZS-9CHPNmybvPy", youtube: "" }
     },
 
     // needsBank: true = this bar only appears once you have filled in at least one account in js/bank.js
