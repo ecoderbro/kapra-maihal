@@ -15,9 +15,9 @@
 window.NEW_ARRIVALS = {
     show: true,
     ids: [
-        { id: "1003", colour: "Black" },
-        { id: "1003", colour: "Beige" },
-        { id: "1003", colour: "Blue" },
+        "821",
+        "822",
+        "823",
         { id: "1034", colour: "Off-White" },
         { id: "1034", colour: "Mix" },
         { id: "1034", colour: "BlackIvory" },
